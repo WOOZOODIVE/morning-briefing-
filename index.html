@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>모닝 브리핑</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0f1117;
+    --surface:   #181c27;
+    --border:    #252a38;
+    --text:      #e8eaf0;
+    --muted:     #6b7280;
+    --accent:    #4f8ef7;
+    --up:        #f25c5c;
+    --down:      #4f8ef7;
+    --label:     #9ca3af;
+    --mono:      'IBM Plex Mono', monospace;
+    --sans:      'IBM Plex Sans KR', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── 헤더 ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 28px 32px 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .header-left h1 {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .header-left h1 span { color: var(--accent); }
+  .header-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: var(--mono);
+  }
+  .refresh-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .refresh-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── 레이아웃 ── */
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+    gap: 20px;
+  }
+
+  /* ── 카드 ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── 캘린더 (풀 너비) ── */
+  .card-calendar { grid-column: 1 / -1; }
+
+  /* ── 뉴스 (풀 너비) ── */
+  .card-news { grid-column: 1 / -1; }
+
+  /* ── 증시 테이블 ── */
+  .stock-list { display: flex; flex-direction: column; gap: 2px; }
+  .stock-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    gap: 8px;
+  }
+  .stock-row:last-child { border-bottom: none; }
+  .stock-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    flex: 1;
+  }
+  .stock-name:hover { color: var(--accent); }
+  .stock-price {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--label);
+    min-width: 80px;
+    text-align: right;
+  }
+  .stock-change {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 80px;
+    text-align: right;
+  }
+  .up   { color: var(--up); }
+  .down { color: var(--down); }
+
+  /* ── 캘린더 ── */
+  .calendar-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .cal-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .event-list { display: flex; flex-direction: column; gap: 8px; }
+  .event-row {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+  }
+  .event-time {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    min-width: 36px;
+    flex-shrink: 0;
+  }
+  .event-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    min-width: 80px;
+    flex-shrink: 0;
+  }
+  .event-title {
+    font-size: 13px;
+    color: var(--text);
+  }
+  .empty-msg {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  /* ── 뉴스 ── */
+  .news-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .news-section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .news-list { display: flex; flex-direction: column; gap: 10px; }
+  .news-item a {
+    font-size: 13px;
+    color: var(--text);
+    text-decoration: none;
+    line-height: 1.5;
+    display: block;
+  }
+  .news-item a:hover { color: var(--accent); }
+
+  /* ── 로딩 / 오류 ── */
+  .loading {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 80px 0;
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .loading-dot {
+    display: inline-block;
+    animation: blink 1.2s infinite;
+  }
+  .loading-dot:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0; }
+    40% { opacity: 1; }
+  }
+
+  .error-msg {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 0;
+    font-family: var(--mono);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 2;
+  }
+
+  /* ── 반응형 ── */
+  @media (max-width: 700px) {
+    header { padding: 20px 16px; }
+    main { padding: 16px; grid-template-columns: 1fr; gap: 14px; }
+    .card-calendar, .card-news { grid-column: 1; }
+    .calendar-grid, .news-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <h1>☀ <span>MORNING</span> BRIEFING</h1>
+    <div class="header-meta" id="headerDate">데이터 불러오는 중...</div>
+  </div>
+  <button class="refresh-btn" onclick="loadData()">↻ 새로고침</button>
+</header>
+
+<main id="main">
+  <div class="loading">
+    <div>데이터 수집 중<span class="loading-dot">.</span><span class="loading-dot">.</span><span class="loading-dot">.</span></div>
+    <div style="margin-top:8px;font-size:11px;">보통 10~20초 소요돼요</div>
+  </div>
+</main>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbyPu-8E5OBuNDfksuya62oO5KIhcO0mZR5C2tfPFNlepSO-adI41otCxOXede13QOo1zA/exec";
+
+async function loadData() {
+  const main = document.getElementById("main");
+  main.innerHTML = `
+    <div class="loading">
+      <div>데이터 수집 중<span class="loading-dot">.</span><span class="loading-dot">.</span><span class="loading-dot">.</span></div>
+      <div style="margin-top:8px;font-size:11px;">보통 10~20초 소요돼요</div>
+    </div>`;
+
+  try {
+    const res  = await fetch(API_URL);
+    const data = await res.json();
+    render(data);
+  } catch (e) {
+    main.innerHTML = `
+      <div class="error-msg">
+        데이터를 불러오지 못했어요<br>
+        <span style="font-size:11px;">잠시 후 새로고침 해주세요</span>
+      </div>`;
+  }
+}
+
+function render(data) {
+  document.getElementById("headerDate").textContent = data.date + " 기준";
+
+  const main = document.getElementById("main");
+  main.innerHTML = `
+    ${renderCalendar(data.todayEvents || [], data.weekEvents || [])}
+    ${renderStocks("🇰🇷  KR MARKET", data.krStocks || [])}
+    ${renderStocks("🇺🇸  US MARKET", data.usStocks || [])}
+    ${renderNews(data.krNews || [], data.usNews || [])}
+  `;
+}
+
+function renderStocks(title, stocks) {
+  const rows = stocks.map(s => {
+    const cls  = s.isUp ? "up" : "down";
+    const sign = s.isUp ? "+" : "-";
+    const name = s.link
+      ? `<a class="stock-name" href="${s.link}" target="_blank">${s.name}</a>`
+      : `<span class="stock-name">${s.name}</span>`;
+    return `
+      <div class="stock-row">
+        ${name}
+        <span class="stock-price">${s.price}</span>
+        <span class="stock-change ${cls}">${s.arrow} ${sign}${s.changeRate}%</span>
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="card">
+      <div class="card-title">${title}</div>
+      <div class="stock-list">${rows || '<span class="empty-msg">데이터 없음</span>'}</div>
+    </div>`;
+}
+
+function renderCalendar(todayEvents, weekEvents) {
+  const todayHTML = todayEvents.length === 0
+    ? `<span class="empty-msg">오늘 일정 없음 🎉</span>`
+    : todayEvents.map(e => `
+        <div class="event-row">
+          <span class="event-time">${e.time}</span>
+          <span class="event-title">${e.title}</span>
+        </div>`).join("");
+
+  const weekHTML = weekEvents.length === 0
+    ? `<span class="empty-msg">이번 주 남은 일정 없음</span>`
+    : weekEvents.map(e => `
+        <div class="event-row">
+          <span class="event-date">${e.date}</span>
+          <span class="event-time">${e.time}</span>
+          <span class="event-title">${e.title}</span>
+        </div>`).join("");
+
+  return `
+    <div class="card card-calendar">
+      <div class="card-title">📅  SCHEDULE</div>
+      <div class="calendar-grid">
+        <div>
+          <div class="cal-section-title">오늘</div>
+          <div class="event-list">${todayHTML}</div>
+        </div>
+        <div>
+          <div class="cal-section-title">이번 주</div>
+          <div class="event-list">${weekHTML}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderNews(krNews, usNews) {
+  const krHTML = krNews.map(n => `
+    <div class="news-item">
+      <a href="${n.link}" target="_blank">${n.title}</a>
+    </div>`).join("");
+
+  const usHTML = usNews.map(n => `
+    <div class="news-item">
+      <a href="${n.link}" target="_blank">${n.title}</a>
+    </div>`).join("");
+
+  return `
+    <div class="card card-news">
+      <div class="card-title">📰  NEWS</div>
+      <div class="news-grid">
+        <div>
+          <div class="news-section-title">한국 증시</div>
+          <div class="news-list">${krHTML || '<span class="empty-msg">뉴스 없음</span>'}</div>
+        </div>
+        <div>
+          <div class="news-section-title">미국 증시</div>
+          <div class="news-list">${usHTML || '<span class="empty-msg">뉴스 없음</span>'}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+loadData();
+</script>
+</body>
+</html>
