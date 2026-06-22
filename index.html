@@ -239,10 +239,49 @@
   }
 
   /* ── 반응형 ── */
+  /* ── 할일 ── */
+  .card-tasks { grid-column: 1 / -1; }
+  .task-list { display: flex; flex-direction: column; gap: 16px; }
+  .task-group { }
+  .task-group-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .task-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-check {
+    color: var(--muted);
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+  .task-title {
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+  }
+  .task-due {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .task-due.overdue { color: var(--up); }
+  .task-due.today   { color: #f5a623; }
+
   @media (max-width: 700px) {
     header { padding: 20px 16px; }
     main { padding: 16px; grid-template-columns: 1fr; gap: 14px; }
-    .card-calendar, .card-news { grid-column: 1; }
+    .card-calendar, .card-news, .card-tasks { grid-column: 1; }
     .calendar-grid, .news-grid { grid-template-columns: 1fr; }
   }
 </style>
@@ -294,6 +333,7 @@ function render(data) {
   const main = document.getElementById("main");
   main.innerHTML = `
     ${renderCalendar(data.todayEvents || [], data.weekEvents || [])}
+    ${renderTasks(data.tasks || [])}
     ${renderStocks("🇰🇷  KR MARKET", data.krStocks || [])}
     ${renderStocks("🇺🇸  US MARKET", data.usStocks || [])}
     ${renderNews(data.krNews || [], data.usNews || [])}
@@ -353,6 +393,56 @@ function renderCalendar(todayEvents, weekEvents) {
           <div class="event-list">${weekHTML}</div>
         </div>
       </div>
+    </div>`;
+}
+
+function renderTasks(tasks) {
+  if (tasks.length === 0) {
+    return `
+      <div class="card card-tasks">
+        <div class="card-title">✅  TASKS</div>
+        <span class="empty-msg">할일이 없어요 🎉</span>
+      </div>`;
+  }
+
+  // 목록별로 그룹핑
+  const groups = {};
+  tasks.forEach(t => {
+    if (!groups[t.listName]) groups[t.listName] = [];
+    groups[t.listName].push(t);
+  });
+
+  const today = new Date().toISOString().substring(0, 10);
+
+  const groupHTML = Object.entries(groups).map(([listName, items]) => {
+    const itemsHTML = items.map(t => {
+      const isOverdue = t.due && t.due < today;
+      const isDueToday = t.due === today;
+      let dueLabel = "";
+      if (t.due) {
+        if (isOverdue)   dueLabel = `<span class="task-due overdue">${t.due} 기한 초과</span>`;
+        else if (isDueToday) dueLabel = `<span class="task-due today">오늘 마감</span>`;
+        else             dueLabel = `<span class="task-due">${t.due}</span>`;
+      }
+      return `
+        <div class="task-row">
+          <span class="task-check">○</span>
+          <span class="task-title">${t.title}</span>
+          ${dueLabel}
+        </div>`;
+    }).join("");
+
+    return `
+      <div class="task-group">
+        <div class="task-group-title">${listName}</div>
+        ${itemsHTML}
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="card card-tasks">
+      <div class="card-title">✅  TASKS</div>
+      <div class="task-list">${groupHTML}</div>
     </div>`;
 }
 
