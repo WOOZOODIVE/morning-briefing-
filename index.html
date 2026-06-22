@@ -384,6 +384,23 @@ function renderNews(krNews, usNews) {
 }
 
 loadData();
+
+// 5분마다 자동 새로고침
+const REFRESH_INTERVAL = 5 * 60 * 1000;
+setInterval(() => {
+  loadData();
+}, REFRESH_INTERVAL);
+
+// 카운트다운 타이머 표시
+let countdown = REFRESH_INTERVAL / 1000;
+setInterval(() => {
+  countdown--;
+  if (countdown <= 0) countdown = REFRESH_INTERVAL / 1000;
+  const mins = Math.floor(countdown / 60);
+  const secs = String(countdown % 60).padStart(2, "0");
+  const btn = document.querySelector(".refresh-btn");
+  if (btn) btn.textContent = `↻ 새로고침 (${mins}:${secs})`;
+}, 1000);
 </script>
 </body>
 </html>
